@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>ENPR Platform</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg,#064e3b,#10b981);
+  padding: 40px;
+  margin: 0;
+}
+.container {
+  background: white;
+  padding: 30px;
+  border-radius: 20px;
+  max-width: 900px;
+  margin: auto;
+}
+h1 {
+  color: #065f46;
+}
+button {
+  background: #0f766e;
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+}
+.dashboard {
+  margin-top: 30px;
+  display: none;
+}
+.score {
+  font-size: 40px;
+  font-weight: bold;
+  color: #065f46;
+}
+.card {
+  background: #f0fdf4;
+  padding: 15px;
+  border-radius: 10px;
+  margin-top: 10px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>منصّة ENPR لمراجعة التقارير البيئية الدورية</h1>
+
+  <p>ارفع تقرير المراقبة البيئية (ربع سنوي أو نصف سنوي) لتحليله.</p>
+
+  <br>
+
+  <label>دورية التقرير:</label>
+  <select id="periodicity">
+    <option value="">اختر</option>
+    <option value="quarterly">ربع سنوي (3 شهور)</option>
+    <option value="semiannual">نصف سنوي (6 شهور)</option>
+  </select>
+
+  <br><br>
+
+  <input type="file" id="fileInput">
+
+  <br><br>
+
+  <button onclick="analyze()">بدء التحليل</button>
+
+  <div class="dashboard" id="dashboard">
+    <h2>نتيجة التحليل</h2>
+    <div class="score" id="overallScore"></div>
+    <div id="details"></div>
+  </div>
+</div>
+
+<script>
+function analyze() {
+  const file = document.getElementById("fileInput").files[0];
+  const periodicity = document.getElementById("periodicity").value;
+
+  if (!file) {
+    alert("الرجاء اختيار ملف");
+    return;
+  }
+  if (!periodicity) {
+    alert("الرجاء اختيار دورية التقرير");
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const text = e.target.result.toLowerCase();
+
+    let score = 0;
+    let details = "";
+
+    if (text.includes("executive summary")) {
+      score += 20;
+      details += "<div class='card'>✔ يوجد ملخص تنفيذي</div>";
+    } else {
+      details += "<div class='card'>✖ لا يوجد ملخص تنفيذي</div>";
+    }
+
+    if (text.includes("monitoring")) {
+      score += 20;
+      details += "<div class='card'>✔ يوجد قسم نتائج الرصد</div>";
+    } else {
+      details += "<div class='card'>✖ لا يوجد قسم نتائج الرصد</div>";
+    }
+
+    if (text.includes("qa")) {
+      score += 20;
+      details += "<div class='card'>✔ يوجد QA/QC</div>";
+    } else {
+      details += "<div class='card'>✖ لا يوجد QA/QC</div>";
+    }
+
+    if (text.includes("conclusion")) {
+      score += 20;
+      details += "<div class='card'>✔ يوجد استنتاجات</div>";
+    } else {
+      details += "<div class='card'>✖ لا يوجد استنتاجات</div>";
+    }
+
+    score += 20; // اختيار الدورية
+
+    document.getElementById("overallScore").innerText = score + " / 100";
+    document.getElementById("details").innerHTML = details;
+    document.getElementById("dashboard").style.display = "block";
+  };
+
+  reader.readAsText(file);
+}
+</script>
+
+</body>
+</html>
